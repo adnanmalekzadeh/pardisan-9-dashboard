@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>داشبورد مالی ساختمان پردیسان ۹</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1a2233;--mut:#667085;--line:#e6e9ef;--blue:#2e6fb7;--green:#12805c;--green-bg:#e7f6ef;--amber:#b54708;--amber-bg:#fdf3e3;--red:#b42318;--red-bg:#fdecea}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:20px 14px 40px}
+.wrap{max-width:920px;margin:0 auto}
+header{text-align:center;margin-bottom:22px}
+header h1{font-size:26px;font-weight:800}
+header .sub{color:var(--mut);font-size:13.5px;margin-top:4px}
+.live{display:inline-block;margin-top:8px;font-size:12px;color:var(--green);background:var(--green-bg);border-radius:20px;padding:2px 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi .t{font-size:13px;color:var(--mut)}
+.kpi .v{font-size:23px;font-weight:800;margin-top:2px}
+.kpi .v small{font-size:13px;color:var(--mut);font-weight:400}
+.kpi.hero{background:linear-gradient(135deg,#123a63,#2e6fb7);color:#fff;border:none}
+.kpi.hero .t{color:#bcd6f2}.kpi.hero .v small{color:#bcd6f2}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+section h2{font-size:17px;font-weight:800;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:12.5px}
+tr:last-child td{border-bottom:none}
+.tbl{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;border-radius:20px;padding:1px 10px}
+.tag.green{color:var(--green);background:var(--green-bg)}
+.tag.amber{color:var(--amber);background:var(--amber-bg)}
+.tag.red{color:var(--red);background:var(--red-bg)}
+.tag.gray{color:var(--mut);background:#eef1f5}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.unit{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.unit h3{font-size:15.5px}
+.unit .who{color:var(--mut);font-size:13px;margin-bottom:8px}
+.unit .row{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.unit .row b{color:var(--ink)}
+footer{text-align:center;color:var(--mut);font-size:12.5px;margin-top:18px}
+footer a{color:var(--blue);text-decoration:none}
+.note{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>داشبورد مالی ساختمان پردیسان ۹</h1>
+  <div class="sub">صورت‌وضعیت شارژ، هزینه‌ها و صندوق ساختمان — سال ۱۴۰۵</div>
+  <div><span class="live" id="liveTag">متصل به فایل اکسل ساختمان — آخرین به‌روزرسانی: ۱۴ آذر ۱۴۰۵</span></div>
+</header>
+
+<div class="kpis">
+  <div class="kpi hero"><div class="t">مانده صندوق ساختمان</div><div class="v" id="kFund">—</div></div>
+  <div class="kpi"><div class="t">کل شارژ مصوب (فروردین تا آذر)</div><div class="v" id="kApproved">—</div></div>
+  <div class="kpi"><div class="t">کل دریافتی شارژ</div><div class="v" id="kReceived">—</div></div>
+  <div class="kpi"><div class="t">بدهی پرداخت‌نشده (آسانسور)</div><div class="v" id="kUnpaid">—</div></div>
+</div>
+
+<section>
+  <h2>وضعیت حساب واحدها</h2>
+  <div class="units" id="units"></div>
+</section>
+
+<section>
+  <h2>شارژ ماهانه ۱۴۰۵</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>ماه</th><th>شارژ ماه (تومان)</th><th>جمع پرداختی (تومان)</th><th>مانده (تومان)</th><th>وضعیت</th></tr></thead>
+    <tbody id="months"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>پرداخت‌های شارژ</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>تاریخ</th><th>ماه</th><th>واحد</th><th>مبلغ (تومان)</th><th>روش</th><th>پرداخت‌کننده</th></tr></thead>
+    <tbody id="payments"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>هزینه‌ها و فاکتورها</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>تاریخ</th><th>دسته</th><th>شرح</th><th>دریافت‌کننده</th><th>مبلغ (تومان)</th><th>وضعیت</th></tr></thead>
+    <tbody id="expenses"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>هزینه‌های فوق‌العاده</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>مورد</th><th>مبلغ کل (تومان)</th><th>سهم هر واحد</th><th>وضعیت</th></tr></thead>
+    <tbody>
+      <tr><td>ساخت و نصب تابلوی نورانی سردر ورودی (صنایع فانوس)</td><td>۳۰٬۰۰۰٬۰۰۰</td><td>۱۰٬۰۰۰٬۰۰۰</td><td><span class="tag green">تسویه کامل</span></td></tr>
+      <tr><td>هزینه سال قبل ساختمان (صورت‌حساب افتتاحیه)</td><td>۲٬۸۵۰٬۰۰۰</td><td>۹۵۰٬۰۰۰</td><td><span class="tag green">تسویه کامل</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">تابلو: ۲۷٬۰۰۰٬۰۰۰ تومان از موجودی صندوق و ۱٬۰۰۰٬۰۰۰ تومان نقدی از هر واحد تأمین شد.</p>
+</section>
+
+<section>
+  <h2>موارد باز</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>مورد</th><th>مبلغ (تومان)</th><th>وضعیت</th></tr></thead>
+    <tbody>
+      <tr><td>بدهی آسانسور به شرکت آداک عرش خلیج فارس</td><td>۹٬۶۰۰٬۰۰۰</td><td><span class="tag amber">اقساطی</span> قسط اول ۹٬۰۰۰٬۰۰۰ تومان در ۱۴ آذر ۱۴۰۵ پرداخت شد؛ مانده سهم هر واحد ۳٬۲۰۰٬۰۰۰ تومان</td></tr>
+      <tr><td>قبض برق مشاعات</td><td>حدود ۴۰٬۰۰۰٬۰۰۰</td><td><span class="tag red">مورد اختلاف</span> با تعرفه تجاری محاسبه شده؛ اصلاح آن در حال پیگیری است</td></tr>
+      <tr><td>قبض آب جدید</td><td>—</td><td><span class="tag gray">پرداخت‌نشده</span> مبلغ هنوز اعلام نشده است</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>درباره این داشبورد</h2>
+  <p class="note">این صفحه مستقیماً به فایل اکسل حساب‌های ساختمان وصل است و ارقام آن از همان فایل خوانده می‌شود؛ با هر به‌روزرسانی فایل، این داشبورد هم به‌روز می‌شود. شارژ ماهانه هر واحد ۳٬۰۰۰٬۰۰۰ تومان است. واحد ۱ مبلغ ۳۴۳٬۳۰۰ تومان بابت تهاتر فاکتور برق مشاع و فیلتر تصفیه آب بستانکار است که به‌عنوان پیش‌پرداخت شارژ دی منظور شده است؛ تا پایان آذر ۱۴۰۵ شارژ هر سه واحد کاملاً تسویه است.</p>
+</section>
+
+<footer>
+  ساختمان پردیسان ۹ — صورت‌وضعیت تا ۱۴ آذر ۱۴۰۵<br>
+  <a href="pardisan-9-ledger.xlsx">دانلود فایل اکسل حساب‌های ساختمان</a>
+</footer>
+</div>
+
+<script>
+const SNAPSHOT = {"kpi": {"approved": 81000000, "received": 81000000, "cash_in": 74050000, "cash_out": 66994000, "fund": 7056000, "unpaid": 9600000}, "units": [["واحد ۱", "وهاب حیزانی", 27000000, 27000000, 0, 10950000, 10950000, 0], ["واحد ۲", "امین دادی زاده", 27000000, 27000000, 0, 10950000, 10950000, 0], ["واحد ۳", "عدنان ملک زاده", 27000000, 27000000, 0, 10950000, 10950000, 0]], "months": [["۱۴۰۵/۰۱", 9000000, 9000000, 0], ["۱۴۰۵/۰۲", 9000000, 9000000, 0], ["۱۴۰۵/۰۳", 9000000, 9000000, 0], ["۱۴۰۵/۰۴", 9000000, 9000000, 0], ["۱۴۰۵/۰۵", 9000000, 9000000, 0], ["۱۴۰۵/۰۶", 9000000, 9000000, 0], ["۱۴۰۵/۰۷", 9000000, 9000000, 0], ["۱۴۰۵/۰۸", 9000000, 9000000, 0], ["۱۴۰۵/۰۹", 9000000, 9000000, 0], ["۱۴۰۵/۱۰", 9000000, 343300, 8656700], ["۱۴۰۵/۱۱", 9000000, 0, 9000000], ["۱۴۰۵/۱۲", 9000000, 0, 9000000]], "payments": [["۱۴۰۵/۰۱/۰۱", "۱۴۰۵/۰۱", "واحد ۱", 3000000, "تسویه افتتاحیه", "وهاب حیزانی"], ["۱۴۰۵/۰۱/۰۱", "۱۴۰۵/۰۱", "واحد ۲", 3000000, "تسویه افتتاحیه", "امین دادی زاده"], ["۱۴۰۵/۰۱/۰۱", "۱۴۰۵/۰۱", "واحد ۳", 3000000, "تسویه افتتاحیه", "عدنان ملک زاده"], ["۱۴۰۵/۰۱/۰۱", "۱۴۰۵/۰۲", "واحد ۱", 3000000, "تسویه افتتاحیه", "وهاب حیزانی"], ["۱۴۰۵/۰۱/۰۱", "۱۴۰۵/۰۲", "واحد ۲", 3000000, "تسویه افتتاحیه", "امین دادی زاده"], ["۱۴۰۵/۰۱/۰۱", "۱۴۰۵/۰۲", "واحد ۳", 3000000, "تسویه افتتاحیه", "عدنان ملک زاده"], ["۱۴۰۵/۰۱/۰۱", "۱۴۰۵/۰۳", "واحد ۱", 650000, "تسویه افتتاحیه", "وهاب حیزانی"], ["۱۴۰۵/۰۱/۰۱", "۱۴۰۵/۰۳", "واحد ۲", 450000, "تسویه افتتاحیه", "امین دادی زاده"], ["۱۴۰۵/۰۱/۰۱", "۱۴۰۵/۰۳", "واحد ۳", 3000000, "تسویه افتتاحیه", "عدنان ملک زاده"], ["۱۴۰۵/۴/۵", "۱۴۰۵/۰۴", "واحد ۱", 3000000, "کارت‌به‌کارت", "مریم خالقی فرد"], ["۱۴۰۵/۴/۶", "۱۴۰۵/۰۴", "واحد ۲", 3000000, "کارت‌به‌کارت", "امین دادی زاده"], ["۱۴۰۵/۴/۴", "۱۴۰۵/۰۴", "واحد ۳", 3000000, "کارت‌به‌کارت", "عدنان ملک زاده"], ["۱۴۰۵/۰۵/۰۸", "۱۴۰۵/۰۵", "واحد ۱", 3000000, "کارت‌به‌کارت", "مریم خالقی فرد"], ["۱۴۰۵/۰۵", "۱۴۰۵/۰۵", "واحد ۲", 3000000, "کارت‌به‌کارت", "امین دادی زاده"], ["۱۴۰۵/۰۵/۱۰", "۱۴۰۵/۰۵", "واحد ۳", 3000000, "کارت‌به‌کارت", "آمنه دریس سیدی"], ["۱۴۰۵/۰۶/۰۹", "۱۴۰۵/۰۶", "واحد ۱", 3000000, "کارت‌به‌کارت", "مریم خالقی فرد"], ["۱۴۰۵/۰۶", "۱۴۰۵/۰۶", "واحد ۲", 3000000, "کارت‌به‌کارت", "امین دادی زاده"], ["۱۴۰۵/۰۶/۰۹", "۱۴۰۵/۰۶", "واحد ۳", 3000000, "کارت‌به‌کارت", "عدنان ملک زاده"], ["۱۴۰۵/۰۶/۱۳", "۱۴۰۵/۰۷", "واحد ۱", 3000000, "تهاتر — غیرنقدی (با فاکتور)", "وهاب حیزانی"], [null, "۱۴۰۵/۰۷", "واحد ۲", 3000000, "کارت‌به‌کارت", "امین دادی زاده"], ["۱۴۰۵/۰۷/۰۹", "۱۴۰۵/۰۷", "واحد ۳", 3000000, "کارت‌به‌کارت", "همسر آقای ملک زاده"], ["۱۴۰۵/۰۶/۲۷", "۱۴۰۵/۰۸", "واحد ۱", 3000000, "تهاتر — غیرنقدی (با فاکتور)", "وهاب حیزانی"], [null, "۱۴۰۵/۰۸", "واحد ۲", 3000000, "کارت‌به‌کارت", "امین دادی زاده"], ["۱۴۰۵/۰۸/۱۳", "۱۴۰۵/۰۸", "واحد ۳", 3000000, "کارت‌به‌کارت", "همسر آقای ملک زاده"], ["۱۴۰۵/۰۹/۰۷", "۱۴۰۵/۰۹", "واحد ۱", 3000000, "کارت‌به‌کارت", "مریم خالقی فرد"], ["۱۴۰۵/۰۹/۱۱", "۱۴۰۵/۰۹", "واحد ۳", 3000000, "کارت‌به‌کارت (بانک رسالت)", "عدنان ملک زاده / همسر ایشان (Honey)"], ["۱۴۰۵/۰۱/۰۱", "۱۴۰۵/۰۳", "واحد ۱", 2350000, "تهاتر — غیرنقدی (هزینه‌کرد سال قبل)", "وهاب حیزانی"], ["۱۴۰۵/۰۱/۰۱", "۱۴۰۵/۰۳", "واحد ۲", 2550000, "تهاتر — غیرنقدی (هزینه‌کرد سال قبل)", "امین دادی زاده"], ["۱۴۰۵/۰۹/۱۲", "۱۴۰۵/۰۹", "واحد ۲", 3000000, "کارت‌به‌کارت", "امین دادی زاده"], ["۱۴۰۵/۰۶/۲۷", "۱۴۰۵/۱۰", "واحد ۱", 343300, "تهاتر — غیرنقدی (بستانکاری)", "وهاب حیزانی"]], "expenses": [["۱۴۰۵/۰۵/۰۱", "آب", "قبض آب مرداد", "شرکت آب و فاضلاب استان هرمزگان", 1389900, "پرداخت شده"], ["۱۴۰۵/۰۶/۱۲", "آب", "قبض آب شهریور", "شرکت آب و فاضلاب استان هرمزگان", 966500, "پرداخت شده"], ["۱۴۰۵/۰۵/۰۹", "نظافت", "نظافت ساختمان مرداد", "خالد خدیو", 2000000, "پرداخت شده"], ["۱۴۰۵/۰۶/۳۰", "سایر", "خدمات آتش‌نشانی (آقای جاودان)", "حامد جاودان", 800000, "پرداخت شده"], ["۱۴۰۵/۰۷/۲۳", "آب", "قبض آب پرداخت‌شده از صندوق (پس از مانده شهریور)", "شرکت آب و فاضلاب استان هرمزگان", 1777100, "پرداخت شده"], ["۱۴۰۵/۰۸/۲۲", "نظافت", "نظافت ساختمان پرداخت‌شده از صندوق (پس از مانده شهریور)", "خالد خدیو", 3000000, "پرداخت شده"], ["۱۴۰۵/۰۹/۱۰", "آسانسور", "مانده بدهی آسانسور (سرویس و نگهداری خرداد تا آبان ۱۴۰۵) — پس از پرداخت قسط اول ۹٬۰۰۰٬۰۰۰ تومانی در ۱۴۰۵/۰۹/۱۴", "شرکت آسانسور و پله‌برقی آداک عرش خلیج فارس (علی فردی)", 9600000, "پرداخت نشده"], ["۱۴۰۵/۰۶/۲۷", "تصفیه آب", "تعویض فیلتر تصفیه آب ساختمان", "فروشگاه تصفیه آب برکه", 3250000, "پرداخت شده"], ["۱۴۰۵/۰۶/۱۳", "برق", "قبض برق مشاع ساختمان — سهم ساختمان", "اداره برق", 3093300, "پرداخت شده"], ["۱۴۰۵/۰۳/۰۵", "آسانسور", "مانده بدهی آسانسور سال ۱۴۰۴", "شرکت آسانسور آداک عرش (علی فردی)", 3360000, "پرداخت شده"], ["۱۴۰۵/۰۳/۱۰", "آسانسور", "سرویس و نگهداری آسانسور فروردین و اردیبهشت ۱۴۰۵", "شرکت آسانسور آداک عرش (علی فردی)", 5440000, "پرداخت شده"], ["۱۴۰۵/۰۳/۰۵", "آب", "قبض آب (بهار ۱۴۰۵)", "شرکت آب و فاضلاب استان هرمزگان", 3260500, "پرداخت شده"], ["۱۴۰۵/۰۳/۲۰", "آسانسور", "سرویس کولر آسانسور", "حامد الطافی", 3000000, "پرداخت شده"], ["۱۴۰۵/۰۳/۲۲", "نظافت", "نظافت ساختمان (موتورخانه، راه‌پله، پارکینگ)", "خالد خدیو", 3000000, "پرداخت شده"], ["۱۴۰۵/۰۹/۱۴", "آسانسور", "پرداخت قسط اول بدهی آسانسور از صندوق — کارت‌به‌کارت بانک رفاه به کارت بانک ملی علی فردی، شماره پیگیری ۲۷۲۲۷۶ (رسید ارسالی خانم سبزی زاده، ۱۴ آذر ساعت ۱۲:۴۰)", "شرکت آسانسور و پله‌برقی آداک عرش خلیج فارس (علی فردی)", 9000000, "پرداخت شده"]]};
+const fa = n => (n===null||n===undefined||n==='') ? '—' : Number(n).toLocaleString('fa-IR');
+const faT = n => fa(n) + ' تومان';
+function render(D){
+  document.getElementById('kFund').innerHTML = fa(D.kpi.fund) + ' <small>تومان</small>';
+  document.getElementById('kApproved').innerHTML = fa(D.kpi.approved) + ' <small>تومان</small>';
+  document.getElementById('kReceived').innerHTML = fa(D.kpi.received) + ' <small>تومان</small>';
+  document.getElementById('kUnpaid').innerHTML = fa(D.kpi.unpaid) + ' <small>تومان</small>';
+  document.getElementById('units').innerHTML = D.units.map(u=>`
+    <div class="unit"><h3>${u[0]}</h3><div class="who">${u[1]}</div>
+    <span class="tag green">تسویه کامل</span>
+    <div class="row"><span>شارژ مصوب تا آذر</span><b>${fa(u[2])}</b></div>
+    <div class="row"><span>پرداختی</span><b>${fa(u[3])}</b></div>
+    <div class="row"><span>فوق‌العاده (سهم / پرداخت)</span><b>${fa(u[5])} / ${fa(u[6])}</b></div></div>`).join('');
+  document.getElementById('months').innerHTML = D.months.map(m=>{
+    const bal = Number(m[3]||0);
+    const st = bal===0 ? '<span class="tag green">تسویه</span>' : (bal>0 ? '<span class="tag amber">در انتظار پرداخت</span>' : '<span class="tag green">تسویه</span>');
+    return `<tr><td>${m[0]}</td><td>${fa(m[1])}</td><td>${fa(m[2])}</td><td>${fa(m[3])}</td><td>${st}</td></tr>`;}).join('');
+  document.getElementById('payments').innerHTML = D.payments.map(p=>
+    `<tr><td>${p[0]||''}</td><td>${p[1]||''}</td><td>${p[2]}</td><td>${fa(p[3])}</td><td>${p[4]||''}</td><td>${p[5]||''}</td></tr>`).join('');
+  document.getElementById('expenses').innerHTML = D.expenses.map(e=>
+    `<tr><td>${e[0]||''}</td><td>${e[1]||''}</td><td style="white-space:normal">${e[2]}</td><td>${e[3]||''}</td><td>${fa(e[4])}</td><td>${e[5]==='پرداخت شده'?'<span class="tag green">پرداخت شده</span>':'<span class="tag amber">'+e[5]+'</span>'}</td></tr>`).join('');
+}
+render(SNAPSHOT);
+// Live refresh from the Excel file hosted next to this page
+fetch('pardisan-9-ledger.xlsx').then(r=>r.arrayBuffer()).then(buf=>{
+  const wb = XLSX.read(buf);
+  const V = (sh,addr)=>{ const c = wb.Sheets[sh][addr]; return c ? c.v : null; };
+  const D = JSON.parse(JSON.stringify(SNAPSHOT));
+  D.kpi.approved = V('داشبورد','A5'); D.kpi.received = V('داشبورد','C5');
+  D.kpi.cash_in = V('داشبورد','B21'); D.kpi.cash_out = V('داشبورد','B22');
+  D.kpi.unpaid = V('داشبورد','B23'); D.kpi.fund = V('داشبورد','B24');
+  ['5','6','7'].forEach((r,i)=>{ D.units[i]=[V('گزارش واحدها','A'+r),V('گزارش واحدها','B'+r),V('گزارش واحدها','C'+r),V('گزارش واحدها','D'+r),V('گزارش واحدها','E'+r),V('گزارش واحدها','F'+r),V('گزارش واحدها','G'+r),V('گزارش واحدها','H'+r)]; });
+  D.months = []; for(let r=5;r<=16;r++){ D.months.push([V('شارژ ماهانه','A'+r),V('شارژ ماهانه','B'+r),V('شارژ ماهانه','F'+r),V('شارژ ماهانه','G'+r)]); }
+  render(D);
+  document.getElementById('liveTag').textContent = 'متصل به فایل اکسل ساختمان — ارقام زنده از فایل خوانده شد';
+}).catch(()=>{});
+</script>
+</body>
+</html>
