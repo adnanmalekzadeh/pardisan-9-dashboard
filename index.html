@@ -119,7 +119,7 @@ footer a{color:var(--blue);text-decoration:none}
 </section>
 
 <footer>
-  ساختمان پردیسان ۹ — صورت‌وضعیت تا ۱۴ آذر ۱۴۰۵<br>
+  ساختمان پردیسان ۹ — صورت‌وضعیت تا ۱۰ دی ۱۴۰۵<br>
   <a href="pardisan-9-ledger.xlsx">دانلود فایل اکسل حساب‌های ساختمان</a>
 </footer>
 </div>
@@ -136,7 +136,7 @@ function render(D){
   document.getElementById('units').innerHTML = D.units.map(u=>`
     <div class="unit"><h3>${u[0]}</h3><div class="who">${u[1]}</div>
     <span class="tag green">تسویه کامل</span>
-    <div class="row"><span>شارژ مصوب تا آذر</span><b>${fa(u[2])}</b></div>
+    <div class="row"><span>شارژ مصوب تا دی</span><b>${fa(u[2])}</b></div>
     <div class="row"><span>پرداختی</span><b>${fa(u[3])}</b></div>
     <div class="row"><span>فوق‌العاده (سهم / پرداخت)</span><b>${fa(u[5])} / ${fa(u[6])}</b></div></div>`).join('');
   document.getElementById('months').innerHTML = D.months.map(m=>{
@@ -159,6 +159,8 @@ fetch('pardisan-9-ledger.xlsx').then(r=>r.arrayBuffer()).then(buf=>{
   D.kpi.unpaid = V('داشبورد','B23'); D.kpi.fund = V('داشبورد','B24');
   ['5','6','7'].forEach((r,i)=>{ D.units[i]=[V('گزارش واحدها','A'+r),V('گزارش واحدها','B'+r),V('گزارش واحدها','C'+r),V('گزارش واحدها','D'+r),V('گزارش واحدها','E'+r),V('گزارش واحدها','F'+r),V('گزارش واحدها','G'+r),V('گزارش واحدها','H'+r)]; });
   D.months = []; for(let r=5;r<=16;r++){ D.months.push([V('شارژ ماهانه','A'+r),V('شارژ ماهانه','B'+r),V('شارژ ماهانه','F'+r),V('شارژ ماهانه','G'+r)]); }
+  D.payments = []; for(let r=5;r<=504;r++){ const u=V('پرداخت شارژ','C'+r); if(!u) continue; D.payments.push([V('پرداخت شارژ','A'+r),V('پرداخت شارژ','B'+r),u,V('پرداخت شارژ','D'+r),V('پرداخت شارژ','E'+r),V('پرداخت شارژ','G'+r)]); }
+  D.expenses = []; for(let r=5;r<=504;r++){ const d=V('هزینه‌ها و فاکتورها','D'+r); if(!d) continue; D.expenses.push([V('هزینه‌ها و فاکتورها','A'+r),V('هزینه‌ها و فاکتورها','C'+r),d,V('هزینه‌ها و فاکتورها','E'+r),V('هزینه‌ها و فاکتورها','G'+r),V('هزینه‌ها و فاکتورها','I'+r)]); }
   render(D);
   document.getElementById('liveTag').textContent = 'متصل به فایل اکسل ساختمان — ارقام زنده از فایل خوانده شد';
 }).catch(()=>{});
